@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}<div class="card"><h2>{{ title }}</h2>
+{% if help %}<p><a href="tel:{{ help.phone }}">Call: {{ help.phone }}</a><br><a href="mailto:{{ help.email }}">Mail: {{ help.email }}</a></p>{% endif %}
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Submit</button></form></div>{% endblock %}

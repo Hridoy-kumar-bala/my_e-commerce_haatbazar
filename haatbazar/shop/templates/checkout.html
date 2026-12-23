@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+  {% for p, qty, sub in rows %}<div class="card">{{ p.name }} × {{ qty }} = ৳{{ sub }}
+    <form method="post"
+          action="{% url 'remove' p.id %}">{% csrf_token %}<button>Bad din</button></form></div>{% endfor %}
+  {% if rows and not user.is_authenticated %}<p class="card">Order korte <a href="/login/">Login</a> ba <a href="/register/">Register</a> korun.</p>{% elif rows %}<p>Onno thikanay pathate chaile nicher thikana bodle din.</p><h3>Mot: ৳{{ total }} (delivery charge alada)</h3>
+    <form method="post" class="card">{% csrf_token %}{{ form.as_p }}<button>Order confirm korun</button></form>
+  {% else %}<p>Cart khali. <a href="/">Product dekhun</a></p>{% endif %}{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+  <div class="chips"><a class="chip{% if not cat %} on{% endif %}" href="/">Sob</a>{% for c in categories %}<a class="chip{% if cat == c.id|stringformat:'s' %} on{% endif %}"
+                                                                                                               href="?cat={{ c.id }}">{{ c }}</a>{% endfor %}</div>
+  <form style="display:flex;gap:8px;margin:12px 0">
+    <input id="q"
+           name="q"
+           value="{{ q }}"
+           placeholder="Product khujun"
+           autocomplete="off"><button aria-label="Search">🔍</button>
+  </form>
+  <div id="hist" class="card" hidden>{% for h in history %}<form method="post"
+                                                                 action="{% url 'hide_search' %}"
+                                                                 style="display:flex;
+                                                                        gap:8px;
+                                                                        margin-bottom:6px">{% csrf_token %}<input type="hidden" name="q" value="{{ h }}"><a class="chip" style="flex:1" href="?q={{ h|urlencode }}">{{ h }}</a><button aria-label="remove">×</button></form>{% endfor %}<small>× only removes it from your list. The shop keeps a record.</small></div>
+  {% if not q %}{% for p in posts %}<div class="card slide"
+                                         style="text-align:center;
+                                                background:#14466b;
+                                                color:#fff"{% if not forloop.first %} hidden{% endif %}><h2>{{ p.title }}</h2>{{ p.text|linebreaks }}{% if p.image %}<img src="{{ p.image.url }}" alt="">{% endif %}{% if p.video %}<video src="{{ p.video.url }}" controls></video>{% endif %}</div>{% endfor %}{% endif %}
+  {% if not_found %}<p><b>Not found: {{ q }}</b></p>{% endif %}
+  <div class="grid">{% for p in products %}<div class="card"><a href="{% url 'product' p.id %}" style="text-decoration:none">{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% endif %}<h3 class="k">{{ p.name }}</h3></a>
+    <p><b style="font-size:1.25rem">৳{{ p.final_price }}</b> {% if p.final_price < p.price %}<s>৳{{ p.price }}</s>{% endif %}</p>
+    {% if p.rating %}<p>⭐ <b>{{ p.rating.0 }}</b> / 5 ({{ p.rating.1 }})</p>{% endif %}
+    <form method="post" action="{% url 'add' p.id %}">{% csrf_token %}<button style="width:100%">Order korun</button></form></div>{% empty %}<p>Kono product nei.</p>{% endfor %}</div>
+<script>
+    (() => {
+        const q = document.getElementById("q"),
+            h = document.getElementById("hist");
+        q.onfocus = () => {
+            if (h.querySelector("form")) h.hidden = false
+        };
+        document.addEventListener("click", e => {
+            if (e.target !== q && !h.contains(e.target)) h.hidden = true
+        });
+        const s = document.querySelectorAll(".slide");
+        let i = 0;
+        if (s.length > 1) setInterval(() => {
+            s[i].hidden = true;
+            i = (i + 1) % s.length;
+            s[i].hidden = false
+        }, 4000)
+    })()
+</script>
+{% endblock %}

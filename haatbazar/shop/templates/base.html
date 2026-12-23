@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>হাটবাজার</title>
+    <style>
+        :root {
+            --bg: #f3f6f9;
+            --card: #fff;
+            --ink: #132438;
+            --line: #d9e1e8
+        }
+
+        .dark {
+            --bg: #0e1822;
+            --card: #172433;
+            --ink: #e8eff6;
+            --line: #2b3c4f
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 16px/1.5 system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--ink)
+        }
+
+        a {
+            color: inherit
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #0f3552;
+            border-bottom: 3px solid #f2a900;
+            color: #fff;
+            padding: 12px 16px
+        }
+
+        .logo {
+            margin-right: auto;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none
+        }
+
+        header button,
+        header .cart {
+            background: none;
+            border: 1px solid #fff4;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            padding: 8px 12px
+        }
+
+        main,
+        .strip {
+            max-width: 1072px;
+            margin: auto;
+            padding: 12px 16px
+        }
+
+        button,
+        .btn {
+            background: #15704a;
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font: 600 1rem system-ui;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap
+        }
+
+        .chip {
+            border: 1px solid var(--line);
+            background: var(--card);
+            border-radius: 8px;
+            padding: 8px 14px;
+            text-decoration: none
+        }
+
+        .chip.on {
+            background: #15704a;
+            color: #fff
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 18px
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px #0000000f
+        }
+
+        img,
+        video {
+            max-width: 100%;
+            border-radius: 8px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            font: inherit;
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--ink)
+        }
+
+        #drawer {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: min(280px, 82vw);
+            z-index: 30;
+            background: #14466b;
+            color: #fff;
+            padding: 12px;
+            overflow: auto;
+            box-shadow: 0 0 0 100vmax #0008
+        }
+
+        #drawer[hidden] {
+            display: none
+        }
+
+        #drawer a,
+        #drawer button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 8px;
+            background: #15704a;
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px 14px;
+            text-decoration: none
+        }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/">হাটবাজার</a><button type="button" id="mode" aria-label="Dark mode">🌙</button><button type="button" id="lang">EN</button><a class="cart" href="/checkout/">🛒</a>
+    </header>
+    <div class="strip">
+      <button type="button" id="menu">☰ Menu</button>
+    </div>
+    <nav id="drawer" hidden><button type="button" id="shut">✕</button><a href="/">Sob product</a>{% for c in categories %}<a href="/?cat={{ c.id }}">{{ c }}</a>{% endfor %}<a href="/help/">Help</a>
+    {% if user.is_authenticated %}<form method="post" action="/logout/">{% csrf_token %}<button>Logout</button></form>{% else %}<a href="/login/">Login</a><a href="/register/">Register</a>{% endif %}{% if user.is_staff %}<a href="/admin/">Admin panel</a>{% endif %}</nav>
+    <main>{% for m in messages %}<p>{{ m }}</p>{% endfor %}{% block body %}{% endblock %}</main>
+    <script>
+        const r = document.documentElement,
+            dr = document.getElementById("drawer");
+        try {
+            r.className = localStorage.getItem("mode") || ""
+        } catch (e) {}
+        document.getElementById("mode").onclick = () => {
+            r.classList.toggle("dark");
+            try {
+                localStorage.setItem("mode", r.className)
+            } catch (e) {}
+        };
+        document.getElementById("menu").onclick = e => {
+            e.stopPropagation();
+            dr.hidden = false
+        };
+        document.addEventListener("click", e => {
+            if (!dr.contains(e.target) || e.target.id === "shut") dr.hidden = true
+        });
+    </script>
+    <script>
+        (() => {
+            const D = {
+                "Cart": ["কার্ট", "Cart"],
+                "☰ Menu": ["☰ মেনু", "☰ Menu"],
+                "Admin panel": ["অ্যাডমিন প্যানেল", "Admin panel"],
+                "Sob product": ["সব পণ্য", "All products"],
+                "Help": ["হেল্প", "Help"],
+                "Login": ["লগইন", "Log in"],
+                "Logout": ["লগআউট", "Log out"],
+                "Register": ["রেজিস্টার", "Register"],
+                "Registration": ["রেজিস্ট্রেশন", "Registration"],
+                "Help line": ["হেল্প লাইন", "Help line"],
+                "Sob": ["সব", "All"],
+                "Product khujun": ["পণ্য খুঁজুন", "Search products"],
+                "Order korun": ["অর্ডার করুন", "Order"],
+                "Kono product nei.": ["কোনো পণ্য নেই।", "No products."],
+                "Bad din": ["বাদ দিন", "Remove"],
+                "Order confirm korun": ["অর্ডার নিশ্চিত করুন", "Confirm order"],
+                "Cart khali.": ["কার্ট খালি।", "Your cart is empty."],
+                "Product dekhun": ["পণ্য দেখুন", "See products"],
+                "Onno thikanay pathate chaile nicher thikana bodle din.": ["অন্য ঠিকানায় পাঠাতে চাইলে নিচের ঠিকানা বদলে দিন।", "To send elsewhere, change the address below."],
+                "Submit": ["জমা দিন", "Submit"],
+                "Review": ["রিভিউ", "Reviews"],
+                "Review din": ["রিভিউ দিন", "Post review"],
+                "Ekhono review nei.": ["এখনো রিভিউ নেই।", "No reviews yet."],
+                "Nam:": ["নাম:", "Name:"],
+                "Name:": ["নাম:", "Name:"],
+                "Mobile:": ["মোবাইল:", "Mobile:"],
+                "Phone:": ["মোবাইল:", "Mobile:"],
+                "Jela:": ["জেলা:", "District:"],
+                "District:": ["জেলা:", "District:"],
+                "Thana:": ["থানা:", "Thana:"],
+                "Thikana:": ["ঠিকানা:", "Address:"],
+                "Address:": ["ঠিকানা:", "Address:"],
+                "Courier:": ["কুরিয়ার:", "Courier:"],
+                "Payment:": ["পেমেন্ট:", "Payment:"],
+                "Password:": ["পাসওয়ার্ড:", "Password:"],
+                "Date of birth:": ["জন্ম তারিখ:", "Date of birth:"],
+                "Gender:": ["লিঙ্গ:", "Gender:"],
+                "Your issue:": ["আপনার সমস্যা:", "Your issue:"]
+            };
+            let l = "bn";
+            try {
+                l = localStorage.getItem("lang") || "bn"
+            } catch (e) {}
+            const btn = document.getElementById("lang"),
+                nodes = [],
+                w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            let n;
+            while (n = w.nextNode()) {
+                const k = n.nodeValue.trim();
+                if (D[k] && !n.parentNode.closest("h3.k,script")) nodes.push([n, n.nodeValue, k])
+            }
+            const inputs = [...document.querySelectorAll("[placeholder]")].map(e => [e, e.placeholder]);
+
+            function show() {
+                const i = l === "bn" ? 0 : 1;
+                nodes.forEach(([n, o, k]) => n.nodeValue = o.replace(k, D[k][i]));
+                inputs.forEach(([e, o]) => e.placeholder = D[o] ? D[o][i] : o);
+                btn.textContent = l === "bn" ? "EN" : "বাং"
+            }
+            btn.onclick = () => {
+                l = l === "bn" ? "en" : "bn";
+                try {
+                    localStorage.setItem("lang", l)
+                } catch (e) {}
+                show()
+            };
+            show()
+        })()
+    </script>
+  </body>
+</html>

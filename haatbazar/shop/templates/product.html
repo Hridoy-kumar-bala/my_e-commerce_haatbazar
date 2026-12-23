@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<div class="card"><h2>{{ p.name }}</h2>{% if p.rating %}<p>⭐ <b>{{ p.rating.0 }}</b> / 5 ({{ p.rating.1 }})</p>{% endif %}
+{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% endif %}{% if p.video %}<video src="{{ p.video.url }}" controls></video>{% endif %}<p>{{ p.description }}</p><p><b>৳{{ p.final_price }}</b></p>
+<form method="post" action="{% url 'add' p.id %}">{% csrf_token %}<button>Order korun</button></form></div>
+<h3>Review</h3>{% for r in p.reviews.all %}<div class="card">⭐ {{ r.stars }}/5 {{ r.text }}</div>{% empty %}<p>Ekhono review nei.</p>{% endfor %}
+{% if user.is_authenticated %}<form method="post" class="card">{% csrf_token %}{{ form.as_p }}<button>Review din</button></form>{% else %}<p><a href="/login/">Login kore review din</a></p>{% endif %}{% endblock %}
